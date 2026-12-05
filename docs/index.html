@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reels Maker</title>
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d; --panel:#141418; --panel2:#1b1b21; --line:#2a2a33; --text:#ececf1; --muted:#8b8b98;
+    --accent:#2d88ff; --accent2:#1f6fe0; --ok:#3ccf7a; --warn:#ffb020; --bad:#ff5c5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top))}
+  header h1{font:900 17px "Montserrat",sans-serif;letter-spacing:.5px;margin:0}
+  header .tag{font-size:12px;color:var(--muted)}
+  header .status{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:var(--ok);border-color:#24553a}.pill.warn{color:var(--warn);border-color:#5a4a20}.pill.bad{color:var(--bad);border-color:#5a2a2a}
+  main{display:grid;grid-template-columns:minmax(360px,520px) 1fr;gap:22px;padding:22px;max-width:1300px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;margin-bottom:14px}
+  .card h2{font:800 13px "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+  .card h2 .right{margin-left:auto;font:600 12px system-ui;text-transform:none;letter-spacing:0;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 11px;font:inherit;font-size:16px;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:96px;font-weight:600}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1;min-width:0}
+  .row > .shrink{flex:0 0 auto}
+  button,.btn{display:inline-block;text-align:center;text-decoration:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:600 14px system-ui;cursor:pointer;white-space:nowrap}
+  button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.big,.btn.big{width:100%;padding:15px;font-size:16px;font-weight:800;letter-spacing:.3px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .err{color:var(--bad)} .warnt{color:var(--warn)} .okt{color:var(--ok)}
+  .progress{height:7px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:10px;display:none}
+  .progress > div{height:100%;width:0;background:var(--accent);transition:width .2s}
+  .logo-box{display:flex;gap:12px;align-items:center}
+  .logo-thumb{width:64px;height:64px;border-radius:10px;background:#000 center/contain no-repeat;border:1px solid var(--line);flex:0 0 64px}
+  .time{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+  .timeline{position:relative;height:40px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-top:12px;user-select:none;touch-action:none}
+  .timeline .sel{position:absolute;top:0;bottom:0;background:rgba(45,136,255,.28);border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+  .timeline .head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 4px #000}
+  .tl-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .nudge button{padding:9px 4px;font-size:13px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);margin:0}
+  .chk input{width:18px;height:18px;accent-color:var(--accent)}
+  .stage{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;align-items:center}
+  .phone{position:relative;height:calc(100vh - 150px);max-height:860px;min-height:520px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2c2c35,0 20px 60px rgba(0,0,0,.6);transition:height .2s}
+  .phone canvas{width:100%;height:100%;display:block}
+  .stage-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;justify-content:center}
+  .stage-bar button{padding:8px 12px;font-size:13px}
+  .pick{display:block;border:1px dashed #3a3a45;border-radius:12px;padding:18px 12px;text-align:center;color:var(--text);cursor:pointer;margin:0}
+  .pick.on{border-color:var(--accent)}
+  .pick b{color:var(--accent)}
+  #srcVideo{position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+  .result{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#0f1f15;border:1px solid #24553a}
+  .result video{display:block;width:150px;margin:10px auto 0;border-radius:8px;background:#000}
+  .result .row{margin-top:10px}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+  .desk{display:inline}
+  #exportShade{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+  body.exporting #exportShade{display:block}
+  body.exporting .stage{z-index:30}
+
+  /* ---------- phone layout ---------- */
+  @media (max-width:900px){
+    header{padding:10px 14px}
+    header .tag{display:none}
+    main{grid-template-columns:1fr;gap:0;padding:0 12px 40px}
+    .stage{order:-1;position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 12px 8px;margin:0 -12px 12px;border-bottom:1px solid var(--line)}
+    .phone{height:44vh;min-height:0;border-radius:14px}
+    body.typing .phone{height:24vh}
+    body.exporting .phone{height:60vh}
+    .desk{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>REELS MAKER</h1><span class="tag">1080×1920 · 9:16 · Facebook Reels</span>
+  <div class="status">
+    <button id="btnInstall" class="primary" style="display:none;padding:6px 11px;font-size:12px">Install app</button>
+    <span id="stFmt" class="pill">…</span>
+  </div>
+</header>
+
+<main>
+<section>
+  <!-- LOGO -->
+  <div class="card">
+    <h2><span class="n">1</span>Brand logo <span class="right" id="logoState">🔒 Locked</span></h2>
+    <div class="logo-box">
+      <div class="logo-thumb" id="logoThumb"></div>
+      <div style="flex:1">
+        <div id="logoMsg" class="hint" style="margin:0 0 8px">Centred at y = 260 px on every reel.</div>
+        <button id="btnUnlock">Replace / resize logo</button>
+      </div>
+    </div>
+    <div id="logoEdit" style="display:none">
+      <label>Choose PNG (transparent background works best)</label>
+      <input type="file" id="logoFile" accept="image/png,image/*">
+      <label>Logo height: <b id="logoHVal">300</b> px</label>
+      <input type="range" id="logoH" min="100" max="500" step="2" value="300">
+      <div class="row" style="margin-top:10px"><button class="primary" id="btnLock">🔒 Save &amp; lock</button></div>
+    </div>
+  </div>
+
+  <!-- SOURCE -->
+  <div class="card">
+    <h2><span class="n">2</span>Choose video</h2>
+    <label class="pick" id="pick" for="localFile">📂 <b>Tap to choose a video</b> from your phone<br><span class="hint" id="pickName">MP4 or WebM · 16:9 works best</span></label>
+    <input type="file" id="localFile" accept="video/*" style="display:none">
+    <div class="hint" id="dlMsg"></div>
+  </div>
+
+  <!-- TRIM -->
+  <div class="card">
+    <h2><span class="n">3</span>Trim clip <span class="right">Length: <b class="time" id="clipLen">—</b></span></h2>
+    <div class="row">
+      <div><label>Start time</label><input type="text" id="tStart" value="00:00" class="time" inputmode="decimal"></div>
+      <div><label>End time</label><input type="text" id="tEnd" value="00:00" class="time" inputmode="decimal"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnSetIn">⇤ Start here</button>
+      <button id="btnSetOut">End here ⇥</button>
+    </div>
+    <div class="timeline" id="timeline"><div class="sel" id="tlSel"></div><div class="head" id="tlHead"></div></div>
+    <div class="tl-labels"><span class="time" id="tlNow">0:00</span><span class="time" id="tlDur">0:00</span></div>
+    <div class="nudge">
+      <button data-step="-5">−5 s</button><button data-step="-0.04">−1 frame</button>
+      <button data-step="0.04">+1 frame</button><button data-step="5">+5 s</button>
+    </div>
+    <div class="hint">Type times like <b>01:15</b> and <b>01:58</b>, or drag the bar to find the spot and tap <b>Start here</b> / <b>End here</b>.<span class="desk"> Keys: <kbd>Space</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>←</kbd> <kbd>→</kbd></span></div>
+  </div>
+
+  <!-- TITLE -->
+  <div class="card">
+    <h2><span class="n">4</span>Title</h2>
+    <textarea id="title" placeholder="TYPE YOUR HOOK…">THE ULTIMATE THIEF! BLACKBEARD STEALS THE QUAKE FRUIT! 🏴‍☠️🔮 (EPISODE 484) PART 2</textarea>
+    <div class="row">
+      <div><label>Font</label>
+        <select id="font">
+          <option value="Anton">Anton (Impact-style)</option>
+          <option value="Impact">Impact</option>
+          <option value="Montserrat800">Montserrat ExtraBold</option>
+          <option value="Montserrat900">Montserrat Black</option>
+        </select></div>
+    </div>
+    <label>Font size: <b id="fsVal">72</b> px <span id="fsEff" class="warnt"></span></label>
+    <input type="range" id="fontSize" min="36" max="130" value="72">
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="autoFit" checked> Auto-shrink to stay above y = 1520</label>
+    <div class="hint" id="titleMsg">New line = manual line break. Text is converted to ALL CAPS.</div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="card">
+    <h2><span class="n">5</span>Export</h2>
+    <button class="primary big" id="btnExport" disabled>⬇ Export MP4 (1080×1920)</button>
+    <div class="progress" id="exProg"><div></div></div>
+    <div class="hint" id="exMsg">The clip plays through once while it records, so a 40-second clip takes about 40 seconds. Keep the app open and the screen on.</div>
+    <div class="result" id="result"></div>
+  </div>
+</section>
+
+<section class="stage">
+  <div class="phone"><canvas id="preview" width="1080" height="1920"></canvas></div>
+  <div class="stage-bar">
+    <button id="btnPlay" disabled>▶ Play</button>
+    <button id="btnToStart" disabled>⏮ Start</button>
+    <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
+    <label class="chk"><input type="checkbox" id="muted"> Mute</label>
+    <label class="chk"><input type="checkbox" id="guides" checked> Guides</label>
+  </div>
+</section>
+</main>
+
+<div id="exportShade"></div>
+<video id="srcVideo" playsinline preload="auto"></video>
+
+<script>
+// ---------- fixed template ----------
+const W = 1080, H = 1920, VID = {x:0, y:656, w:1080, h:608}, TITLE_Y = 1280, SAFE_Y = 1520, LOGO_CY = 260;
+const FONTS = {
+  Anton:        {family:'"Anton"',      weight:'400', load:'400 40px "Anton"'},
+  Impact:       {family:'Impact, "Anton"', weight:'400', load:'400 40px "Anton"'},
+  Montserrat800:{family:'"Montserrat"', weight:'800', load:'800 40px "Montserrat"'},
+  Montserrat900:{family:'"Montserrat"', weight:'900', load:'900 40px "Montserrat"'},
+};
+const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+// Best first: MP4 H.264/AAC (Android Chrome, Safari), WebM as last resort.
+const MIME_CHOICES = [
+  'video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4;codecs="avc1.4d0028,mp4a.40.2"',
+  'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4',
+  'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+];
+
+const $ = id => document.getElementById(id);
+const video = $('srcVideo'), cv = $('preview'), ctx = cv.getContext('2d');
+const overlay = document.createElement('canvas'); overlay.width = W; overlay.height = H;
+const octx = overlay.getContext('2d');
+const rc = document.createElement('canvas'); rc.width = W; rc.height = H;      // clean canvas that gets recorded
+const rctx = rc.getContext('2d');
+
+const S = { loaded:false, fileName:'', duration:0, start:0, end:0, logo:null, logoH:300,
+            font:'Anton', fontSize:72, autoFit:true, effSize:72, overflow:false, exporting:null };
+const mime = (window.MediaRecorder && MIME_CHOICES.find(m => MediaRecorder.isTypeSupported(m))) || '';
+
+// ---------- storage ----------
+function store(k, v){ try{ localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; }catch(_){ return false; } }
+function load(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+function saveCfg(){ store('reels_cfg', {logoH:S.logoH, font:S.font, fontSize:S.fontSize, autoFit:S.autoFit}); }
+
+// ---------- helpers ----------
+function parseTime(s){
+  s = String(s).trim().replace(',', '.'); if(!s) return NaN;
+  if(/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  const p = s.split(':').map(Number); if(p.some(isNaN)) return NaN;
+  return p.reduce((a,v)=>a*60+v, 0);
+}
+function fmt(t, ms=false){
+  if(!isFinite(t)) t = 0; t = Math.max(0,t);
+  const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  const ss = ms ? s.toFixed(1).padStart(4,'0') : String(Math.floor(s)).padStart(2,'0');
+  return (h ? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + ss;
+}
+function setMsg(el, text, cls=''){ el.textContent = text; el.className = 'hint' + (cls ? ' '+cls : ''); }
+
+// ---------- audio routing (lets us mute the speaker but still record the sound) ----------
+let AC = null, monitor = null, recDest = null;
+function ensureAudio(){
+  if(AC){ if(AC.state === 'suspended') AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const src = AC.createMediaElementSource(video);
+    monitor = AC.createGain(); monitor.gain.value = $('muted').checked ? 0 : 1;
+    recDest = AC.createMediaStreamDestination();
+    src.connect(monitor); monitor.connect(AC.destination); src.connect(recDest);
+  }catch(e){ console.warn('audio routing unavailable', e); AC = null; }
+}
+
+// ---------- overlay (logo + title) — exactly what goes into the video ----------
+function fontStr(size){ const f = FONTS[S.font]; return `${f.weight} ${size}px ${f.family}, ${EMOJI}`; }
+function wrapLines(text, size){
+  octx.font = fontStr(size);
+  const maxW = W - 80, out = [];
+  for(const para of text.split('\n')){
+    const words = para.split(/\s+/).filter(Boolean);
+    if(!words.length){ out.push(''); continue; }
+    let line = words[0];
+    for(let i=1;i<words.length;i++){
+      const test = line+' '+words[i];
+      if(octx.measureText(test).width <= maxW) line = test; else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function renderOverlay(){
+  octx.clearRect(0,0,W,H);
+  if(S.logo){
+    let h = S.logoH, w = S.logo.naturalWidth * h / S.logo.naturalHeight;
+    if(w > 1000){ w = 1000; h = S.logo.naturalHeight * w / S.logo.naturalWidth; }
+    octx.drawImage(S.logo, (W-w)/2, LOGO_CY - h/2, w, h);
+  }
+  const text = $('title').value.toLocaleUpperCase();
+  let size = S.fontSize, lines, lh;
+  const avail = SAFE_Y - TITLE_Y;
+  while(true){
+    lines = wrapLines(text, size); lh = Math.round(size*1.12);
+    if(!S.autoFit || lines.length*lh <= avail || size <= 28) break;
+    size -= 2;
+  }
+  S.effSize = size; S.overflow = TITLE_Y + lines.length*lh > SAFE_Y;
+  octx.font = fontStr(size); octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  lines.forEach((ln,i)=> octx.fillText(ln, W/2, TITLE_Y + lh*(i+0.5) + size*0.04));
+  $('fsEff').textContent = (S.effSize !== S.fontSize) ? `→ fitted to ${S.effSize}px` : '';
+  if(S.overflow) setMsg($('titleMsg'), '⚠ Title runs past y = 1520, so the Facebook caption/buttons will cover it. Shorten it or lower the size.', 'err');
+  else setMsg($('titleMsg'), 'New line = manual line break. Text is converted to ALL CAPS.');
+}
+
+// ---------- drawing ----------
+function compose(c){
+  c.fillStyle = '#000'; c.fillRect(0,0,W,H);
+  if(S.loaded && video.readyState >= 2 && video.videoWidth){
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const sc = Math.min(VID.w/vw, VID.h/vh), dw = vw*sc, dh = vh*sc;   // fit inside 1080×608, never crop
+    c.drawImage(video, VID.x + (VID.w-dw)/2, VID.y + (VID.h-dh)/2, dw, dh);
+  }
+  c.drawImage(overlay, 0, 0);
+}
+function drawGuides(){
+  ctx.save();
+  ctx.setLineDash([14,10]); ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(45,136,255,.8)'; ctx.strokeRect(1.5, VID.y, W-3, VID.h);
+  ctx.strokeStyle = 'rgba(60,207,122,.85)'; ctx.beginPath(); ctx.moveTo(0,TITLE_Y); ctx.lineTo(W,TITLE_Y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,60,60,.16)'; ctx.fillRect(0, SAFE_Y, W, H-SAFE_Y);
+  ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.beginPath(); ctx.moveTo(0,SAFE_Y); ctx.lineTo(W,SAFE_Y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,120,120,.9)'; ctx.font = '600 30px system-ui'; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('FACEBOOK REELS UI ZONE (caption, buttons)', W/2, SAFE_Y + 24);
+  ctx.fillStyle = 'rgba(255,60,60,.10)'; ctx.fillRect(W-130, 1120, 130, SAFE_Y-1120);
+  if(!S.logo){
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([10,8]); ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(W/2, LOGO_CY, S.logoH/2, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.textBaseline='middle'; ctx.fillText('YOUR LOGO (step 1)', W/2, LOGO_CY);
+  }
+  if(!S.loaded){
+    ctx.fillStyle='rgba(255,255,255,.35)'; ctx.font='600 36px system-ui'; ctx.textBaseline='middle';
+    ctx.fillText('16:9 video · 1080 × 608', W/2, VID.y + VID.h/2);
+  }
+  ctx.restore();
+}
+function frame(){
+  const ex = S.exporting;
+  if(ex){
+    compose(rctx);
+    const p = Math.min(1, Math.max(0, (video.currentTime - S.start) / (S.end - S.start)));
+    $('exProg').firstElementChild.style.width = (p*100).toFixed(1)+'%';
+    $('exMsg').textContent = `Recording… ${fmt(video.currentTime - S.start, true)} / ${fmt(S.end - S.start, true)}. Keep the app open.`;
+    if(video.currentTime >= S.end - 0.01 || video.ended) finishExport();
+  } else if(S.loaded && !video.paused && video.currentTime >= S.end - 0.03){
+    if($('loop').checked) video.currentTime = S.start; else { video.pause(); video.currentTime = S.end; }
+  }
+  compose(ctx);
+  if($('guides').checked && !ex) drawGuides();
+  updateTimeline();
+  requestAnimationFrame(frame);
+}
+
+// ---------- timeline / trim ----------
+function updateTimeline(){
+  const d = S.duration || 1;
+  $('tlSel').style.left = (S.start/d*100)+'%'; $('tlSel').style.width = Math.max(0,(S.end-S.start)/d*100)+'%';
+  $('tlHead').style.left = (video.currentTime/d*100)+'%';
+  $('tlNow').textContent = fmt(video.currentTime, true);
+  $('btnPlay').textContent = video.paused ? '▶ Play' : '⏸ Pause';
+}
+function setRange(start, end, fromInputs=false){
+  const d = S.duration || 0;
+  start = Math.max(0, Math.min(start, d)); end = Math.max(0, Math.min(end, d));
+  S.start = start; S.end = end;
+  if(!fromInputs){ $('tStart').value = fmt(start, start%1!==0); $('tEnd').value = fmt(end, end%1!==0); }
+  const len = end - start; $('clipLen').textContent = len > 0 ? fmt(len, true) : '—';
+  $('clipLen').className = 'time' + (len <= 0 && S.loaded ? ' err' : '');
+  $('btnExport').disabled = !(S.loaded && len > 0) || !!S.exporting;
+}
+function readInputs(){
+  const a = parseTime($('tStart').value), b = parseTime($('tEnd').value);
+  $('tStart').style.borderColor = isNaN(a) ? 'var(--bad)' : ''; $('tEnd').style.borderColor = isNaN(b) ? 'var(--bad)' : '';
+  if(!isNaN(a) && !isNaN(b)) setRange(a, b, true);
+}
+function seek(t){ if(S.loaded && !S.exporting) video.currentTime = Math.max(0, Math.min(S.duration, t)); }
+['input','change'].forEach(ev=>{ $('tStart').addEventListener(ev, readInputs); $('tEnd').addEventListener(ev, readInputs); });
+$('tStart').addEventListener('change', ()=> seek(S.start));
+$('btnSetIn').onclick = ()=> setRange(video.currentTime, Math.max(S.end, video.currentTime + 1));
+$('btnSetOut').onclick = ()=> setRange(S.start, video.currentTime);
+document.querySelectorAll('.nudge button').forEach(b=> b.onclick = ()=> seek(video.currentTime + parseFloat(b.dataset.step)));
+$('timeline').addEventListener('pointerdown', e=>{
+  if(!S.duration || S.exporting) return;
+  const tl = $('timeline'); tl.setPointerCapture(e.pointerId);
+  const go = ev=>{ const r = tl.getBoundingClientRect(); seek(Math.max(0, Math.min(1,(ev.clientX-r.left)/r.width)) * S.duration); };
+  go(e);
+  tl.onpointermove = go;
+  tl.onpointerup = tl.onpointercancel = ()=>{ tl.onpointermove = null; };
+});
+function togglePlay(){
+  if(!S.loaded || S.exporting) return;
+  ensureAudio();
+  if(video.paused){
+    if(video.currentTime < S.start || video.currentTime >= S.end - 0.05) video.currentTime = S.start;
+    video.play().catch(e=>setMsg($('dlMsg'), '✗ Could not play: ' + e.message, 'err'));
+  } else video.pause();
+}
+$('btnPlay').onclick = togglePlay;
+$('btnToStart').onclick = ()=> seek(S.start);
+$('muted').onchange = ()=>{ if(monitor) monitor.gain.value = $('muted').checked ? 0 : 1; else video.muted = $('muted').checked; };
+document.addEventListener('keydown', e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if(e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+  if(e.key === 'i' || e.key === 'I') $('btnSetIn').click();
+  if(e.key === 'o' || e.key === 'O') $('btnSetOut').click();
+  if(e.key === 'ArrowLeft') seek(video.currentTime - (e.shiftKey ? 5 : 1/24));
+  if(e.key === 'ArrowRight') seek(video.currentTime + (e.shiftKey ? 5 : 1/24));
+});
+
+// ---------- loading the video ----------
+let srcURL = null;
+function openVideo(file){
+  if(!file || S.exporting) return;
+  ensureAudio();
+  if(srcURL) URL.revokeObjectURL(srcURL);
+  srcURL = URL.createObjectURL(file);
+  S.loaded = false; S.fileName = file.name.replace(/\.[^.]+$/, '');
+  $('pickName').textContent = file.name + ' · ' + (file.size/1048576).toFixed(1) + ' MB';
+  setMsg($('dlMsg'), 'Opening…');
+  video.onloadedmetadata = ()=>{
+    S.loaded = true; S.duration = video.duration || 0;
+    $('tlDur').textContent = fmt(S.duration);
+    setRange(0, Math.min(S.duration, 60));
+    video.currentTime = 0;
+    ['btnPlay','btnToStart'].forEach(b=>$(b).disabled = false);
+    const ar = video.videoWidth / video.videoHeight;
+    setMsg($('dlMsg'), `✓ Loaded (${video.videoWidth}×${video.videoHeight}, ${fmt(S.duration)})` +
+      (Math.abs(ar - 16/9) > 0.03 ? '. Not 16:9, so black bars fill the gaps (nothing is cropped).' : ''), 'okt');
+  };
+  video.onerror = ()=> setMsg($('dlMsg'), '✗ This phone can’t play that video file. Try an MP4 (H.264) version.', 'err');
+  video.src = srcURL; video.load();
+}
+$('localFile').onchange = e=> openVideo(e.target.files[0]);
+const pick = $('pick');
+['dragenter','dragover'].forEach(ev=>pick.addEventListener(ev, e=>{e.preventDefault(); pick.classList.add('on');}));
+['dragleave','drop'].forEach(ev=>pick.addEventListener(ev, e=>{e.preventDefault(); pick.classList.remove('on');}));
+pick.addEventListener('drop', e=> openVideo(e.dataTransfer.files[0]));
+
+// ---------- logo (stored on this phone) ----------
+function setLogo(src, persist){
+  const img = new Image();
+  img.onload = ()=>{
+    // shrink big logos so they fit in phone storage
+    const maxH = 600; let out = src;
+    if(persist){
+      if(img.naturalHeight > maxH){
+        const c = document.createElement('canvas'); c.height = maxH; c.width = Math.round(img.naturalWidth * maxH / img.naturalHeight);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/png');
+      }
+      if(!store('reels_logo', out)) alert('Logo is too big to save on this phone. Try a smaller PNG.');
+      if(out !== src){ setLogo(out, false); return; }
+    }
+    S.logo = img; $('logoThumb').style.backgroundImage = `url(${img.src})`;
+    setMsg($('logoMsg'), 'Centred at y = 260 px on every reel.'); $('logoMsg').style.margin = '0 0 8px';
+    renderOverlay();
+  };
+  img.onerror = ()=> alert('Could not read that image.');
+  img.src = src;
+}
+$('btnUnlock').onclick = ()=>{ $('logoEdit').style.display='block'; $('btnUnlock').style.display='none'; $('logoState').textContent='🔓 Editing'; };
+$('btnLock').onclick = ()=>{ $('logoEdit').style.display='none'; $('btnUnlock').style.display=''; $('logoState').textContent = S.logo ? '🔒 Locked' : 'Not set'; saveCfg(); };
+$('logoFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ()=> setLogo(r.result, true); r.readAsDataURL(f);
+};
+$('logoH').oninput = e=>{ S.logoH = +e.target.value; $('logoHVal').textContent = S.logoH; renderOverlay(); };
+
+// ---------- title controls ----------
+$('title').addEventListener('input', ()=>{ renderOverlay(); store('reels_title', $('title').value); });
+$('title').addEventListener('focus', ()=> document.body.classList.add('typing'));
+$('title').addEventListener('blur', ()=> document.body.classList.remove('typing'));
+$('fontSize').oninput = e=>{ S.fontSize = +e.target.value; $('fsVal').textContent = S.fontSize; renderOverlay(); saveCfg(); };
+$('autoFit').onchange = e=>{ S.autoFit = e.target.checked; renderOverlay(); saveCfg(); };
+$('font').onchange = async e=>{ S.font = e.target.value; await ensureFont(); renderOverlay(); saveCfg(); };
+async function ensureFont(){ const f = FONTS[S.font]; if(f.load){ try{ await document.fonts.load(f.load, 'A🏴‍☠️'); }catch(_){} } }
+
+// ---------- export (records the composed canvas + audio in real time) ----------
+function safeName(s){
+  s = s.toLocaleUpperCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 50);
+  return s || 'reel';
+}
+async function startExport(){
+  readInputs();
+  if(!(S.end > S.start) || !S.loaded) return;
+  if(!mime){ setMsg($('exMsg'), '✗ This browser cannot record video. Use Chrome on Android.', 'err'); return; }
+  video.pause(); renderOverlay();
+  if(S.overflow && !confirm('The title runs into the Facebook UI zone. Export anyway?')) return;
+  ensureAudio();
+  if(AC && AC.state === 'suspended'){ try{ await AC.resume(); }catch(_){} }
+
+  $('btnExport').disabled = true; $('result').style.display = 'none';
+  document.body.classList.add('exporting');
+  $('exProg').style.display = 'block'; $('exProg').firstElementChild.style.width = '0%';
+  setMsg($('exMsg'), 'Getting ready…');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  let wake = null; try{ wake = await navigator.wakeLock?.request('screen'); }catch(_){}
+  video.currentTime = S.start;
+  await new Promise(r=> video.addEventListener('seeked', r, {once:true}));
+  compose(rctx);
+
+  const vStream = rc.captureStream(30);
+  const tracks = [...vStream.getVideoTracks()];
+  if(recDest) tracks.push(...recDest.stream.getAudioTracks());
+  else if(video.captureStream) tracks.push(...video.captureStream().getAudioTracks());
+  const rec = new MediaRecorder(new MediaStream(tracks), {mimeType:mime, videoBitsPerSecond:10_000_000, audioBitsPerSecond:192_000});
+  const chunks = [];
+  rec.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(r=> rec.onstop = r);
+  S.exporting = {rec, done, chunks, wake, vStream, aborted:false};
+  rec.start(1000);
+  try{ await video.play(); }
+  catch(e){ S.exporting.aborted = true; finishExport(); setMsg($('exMsg'), '✗ Could not play the video: ' + e.message, 'err'); }
+}
+async function finishExport(){
+  const ex = S.exporting; if(!ex || ex.finishing) return; ex.finishing = true;
+  video.pause();
+  if(ex.rec.state !== 'inactive') ex.rec.stop();
+  await ex.done;
+  ex.vStream.getTracks().forEach(t=>t.stop());
+  try{ ex.wake && ex.wake.release(); }catch(_){}
+  S.exporting = null; document.body.classList.remove('exporting');
+  $('exProg').style.display = 'none';
+  setRange(S.start, S.end);
+  video.currentTime = S.start;
+  if(ex.aborted){ if(!$('exMsg').classList.contains('err')) setMsg($('exMsg'), '✗ Export stopped because the app went to the background. Keep it open and try again.', 'err'); return; }
+
+  const type = (ex.rec.mimeType || mime).split(';')[0];
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(ex.chunks, {type});
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+  const name = `${safeName($('title').value)}_${stamp}.${ext}`;
+  const url = URL.createObjectURL(blob);
+  const file = new File([blob], name, {type});
+  const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
+
+  setMsg($('exMsg'), `✓ Done: ${fmt(S.end-S.start,true)} clip · ${(blob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}` +
+    (ext === 'webm' ? '. This browser can only make WebM. For MP4, use Chrome on Android.' :
+     !mime.includes('avc1') ? '. Recorded as VP9 inside MP4, which Facebook accepts but some old players can’t open.' : ''), ext === 'webm' ? 'warnt' : 'okt');
+  $('result').innerHTML = `<div class="row">
+      <a class="btn primary" id="dlLink" href="${url}" download="${name}">⬇ Save to phone</a>
+      ${canShare ? '<button id="btnShare">📤 Share…</button>' : ''}
+    </div>
+    <div class="hint">Saved videos go to your <b>Downloads</b> folder. <b>Share</b> can send it straight to Facebook.</div>
+    <video src="${url}" controls playsinline></video>`;
+  $('result').style.display = 'block';
+  if(canShare) $('btnShare').onclick = ()=> navigator.share({files:[file], title:name}).catch(()=>{});
+  $('result').scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('btnExport').onclick = startExport;
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden && S.exporting){ S.exporting.aborted = true; finishExport(); }
+});
+
+// ---------- install as app ----------
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; $('btnInstall').style.display = ''; });
+$('btnInstall').onclick = async ()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('btnInstall').style.display = 'none'; };
+window.addEventListener('appinstalled', ()=> $('btnInstall').style.display = 'none');
+if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- init ----------
+(async function init(){
+  const fp = $('stFmt');
+  if(mime.includes('avc1')){ fp.textContent = '✓ MP4'; fp.className = 'pill ok'; }
+  else if(mime.includes('mp4')){ fp.textContent = 'MP4 (VP9)'; fp.className = 'pill warn'; }
+  else if(mime){ fp.textContent = 'WebM only'; fp.className = 'pill warn'; }
+  else { fp.textContent = '✗ No recording'; fp.className = 'pill bad'; }
+
+  try{ const c = JSON.parse(load('reels_cfg') || '{}');
+    if(c.logoH) S.logoH = c.logoH; if(c.font in FONTS) S.font = c.font;
+    if(c.fontSize) S.fontSize = c.fontSize; if(typeof c.autoFit === 'boolean') S.autoFit = c.autoFit;
+  }catch(_){}
+  $('logoH').value = S.logoH; $('logoHVal').textContent = S.logoH; $('font').value = S.font;
+  $('fontSize').value = S.fontSize; $('fsVal').textContent = S.fontSize; $('autoFit').checked = S.autoFit;
+  const t = load('reels_title'); if(t) $('title').value = t;
+  const logo = load('reels_logo');
+  if(logo) setLogo(logo, false);
+  else { setMsg($('logoMsg'), 'No logo yet. Tap below and choose your PNG once.', 'warnt'); $('logoMsg').style.margin = '0 0 8px'; $('logoState').textContent = 'Not set'; }
+  await ensureFont(); renderOverlay();
+  document.fonts.ready.then(renderOverlay);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

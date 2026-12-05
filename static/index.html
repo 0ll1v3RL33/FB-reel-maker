@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reels Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d; --panel:#141418; --panel2:#1b1b21; --line:#2a2a33; --text:#ececf1; --muted:#8b8b98;
+    --accent:#2d88ff; --accent2:#1f6fe0; --ok:#3ccf7a; --warn:#ffb020; --bad:#ff5c5c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+  header h1{font:900 18px "Montserrat",sans-serif;letter-spacing:.5px;margin:0}
+  header .tag{font-size:12px;color:var(--muted)}
+  header .status{margin-left:auto;display:flex;gap:8px}
+  .pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:var(--ok);border-color:#24553a}.pill.bad{color:var(--bad);border-color:#5a2a2a}
+  main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:22px;padding:22px;max-width:1300px;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;margin-bottom:16px}
+  .card h2{font:800 13px "Montserrat",sans-serif;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+  .card h2 .right{margin-left:auto;font:600 12px system-ui;text-transform:none;letter-spacing:0;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;font:inherit;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:92px;font-weight:600}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  .row > .shrink{flex:0 0 auto}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:#44444f}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:var(--accent2)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.big{width:100%;padding:14px;font-size:15px;font-weight:800;letter-spacing:.3px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .err{color:var(--bad)} .warnt{color:var(--warn)}
+  .progress{height:6px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:10px;display:none}
+  .progress > div{height:100%;width:0;background:var(--accent);transition:width .25s}
+  .logo-box{display:flex;gap:12px;align-items:center}
+  .logo-thumb{width:64px;height:64px;border-radius:10px;background:#000 center/contain no-repeat;border:1px solid var(--line);flex:0 0 64px}
+  .time{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .timeline{position:relative;height:34px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-top:10px;user-select:none}
+  .timeline .sel{position:absolute;top:0;bottom:0;background:rgba(45,136,255,.28);border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+  .timeline .head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 4px #000}
+  .tl-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);margin:0}
+  .stage{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;align-items:center}
+  .phone{position:relative;height:calc(100vh - 150px);max-height:860px;min-height:520px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2c2c35,0 20px 60px rgba(0,0,0,.6)}
+  .phone canvas{width:100%;height:100%;display:block}
+  .stage-bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;justify-content:center}
+  .drop{border:1px dashed #3a3a45;border-radius:9px;padding:10px;text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+  .drop.on{border-color:var(--accent);color:var(--text)}
+  #hiddenVideo{position:fixed;left:-9999px;top:0;width:16px;height:9px}
+  .result{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#0f1f15;border:1px solid #24553a}
+  .result a{color:var(--ok);font-weight:700}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>REELS MAKER</h1><span class="tag">1080×1920 · 9:16 · Facebook Reels</span>
+  <div class="status"><span id="stFF" class="pill">FFmpeg</span><span id="stYT" class="pill">yt-dlp</span></div>
+</header>
+
+<main>
+<section>
+  <!-- LOGO -->
+  <div class="card">
+    <h2><span class="n">1</span>Brand logo <span class="right" id="logoState">🔒 Locked</span></h2>
+    <div class="logo-box">
+      <div class="logo-thumb" id="logoThumb"></div>
+      <div style="flex:1">
+        <div id="logoMsg" class="hint" style="margin:0 0 8px">Centred at y = 260 px on every reel.</div>
+        <button id="btnUnlock">Replace / resize logo</button>
+      </div>
+    </div>
+    <div id="logoEdit" style="display:none">
+      <label>Upload PNG (transparent background works best)</label>
+      <input type="file" id="logoFile" accept="image/png,image/*">
+      <label>Logo height: <b id="logoHVal">300</b> px</label>
+      <input type="range" id="logoH" min="100" max="500" step="2" value="300">
+      <div class="row" style="margin-top:10px"><button class="primary" id="btnLock">🔒 Save &amp; lock</button></div>
+    </div>
+  </div>
+
+  <!-- SOURCE -->
+  <div class="card">
+    <h2><span class="n">2</span>Load video</h2>
+    <label>YouTube link</label>
+    <div class="row">
+      <input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=…">
+      <button class="primary shrink" id="btnYT">Load</button>
+    </div>
+    <div class="progress" id="dlProg"><div></div></div>
+    <div class="hint" id="dlMsg"></div>
+    <div class="drop" id="drop">…or drop / <label for="localFile" style="display:inline;color:var(--accent);cursor:pointer;margin:0">choose a local video file</label>
+      <input type="file" id="localFile" accept="video/*" style="display:none"></div>
+  </div>
+
+  <!-- TRIM -->
+  <div class="card">
+    <h2><span class="n">3</span>Trim clip <span class="right">Clip length: <b class="time" id="clipLen">0:00</b></span></h2>
+    <div class="row">
+      <div><label>Start time</label><input type="text" id="tStart" value="00:00" class="time"></div>
+      <div><label>End time</label><input type="text" id="tEnd" value="00:00" class="time"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnSetIn">⇤ Start = playhead <kbd>I</kbd></button>
+      <button id="btnSetOut">End = playhead ⇥ <kbd>O</kbd></button>
+    </div>
+    <div class="timeline" id="timeline"><div class="sel" id="tlSel"></div><div class="head" id="tlHead"></div></div>
+    <div class="tl-labels"><span class="time" id="tlNow">0:00</span><span class="time" id="tlDur">0:00</span></div>
+    <div class="hint">Formats: <b>01:15</b>, <b>1:02:03</b> or <b>75.5</b> (seconds). Click the bar to seek.</div>
+  </div>
+
+  <!-- TITLE -->
+  <div class="card">
+    <h2><span class="n">4</span>Title</h2>
+    <textarea id="title" placeholder="TYPE YOUR HOOK…">THE ULTIMATE THIEF! BLACKBEARD STEALS THE QUAKE FRUIT! 🏴‍☠️🔮 (EPISODE 484) PART 2</textarea>
+    <div class="row">
+      <div><label>Font</label>
+        <select id="font">
+          <option value="Anton">Anton (Impact-style)</option>
+          <option value="Impact">Impact</option>
+          <option value="Montserrat800">Montserrat ExtraBold</option>
+          <option value="Montserrat900">Montserrat Black</option>
+        </select></div>
+      <div><label>Font size: <b id="fsVal">72</b> px <span id="fsEff" class="warnt"></span></label>
+        <input type="range" id="fontSize" min="36" max="130" value="72"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="autoFit" checked> Auto-shrink to stay above y = 1520</label>
+    </div>
+    <div class="hint" id="titleMsg">Press Enter for a manual line break. Text is converted to ALL CAPS.</div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="card">
+    <h2><span class="n">5</span>Export</h2>
+    <button class="primary big" id="btnExport" disabled>⬇ Export MP4 (1080×1920)</button>
+    <div class="progress" id="exProg"><div></div></div>
+    <div class="hint" id="exMsg"></div>
+    <div class="result" id="result"></div>
+  </div>
+</section>
+
+<section class="stage">
+  <div class="phone"><canvas id="preview" width="1080" height="1920"></canvas></div>
+  <div class="stage-bar">
+    <button id="btnPlay" disabled>▶ Play clip</button>
+    <button id="btnToStart" disabled>⏮ To start</button>
+    <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
+    <label class="chk"><input type="checkbox" id="muted"> Mute</label>
+    <label class="chk"><input type="checkbox" id="guides" checked> Guides</label>
+  </div>
+  <div class="hint">Guides show in the preview only — they are not exported. <kbd>Space</kbd> play/pause</div>
+</section>
+</main>
+
+<video id="hiddenVideo" playsinline preload="auto"></video>
+
+<script>
+// ---------- fixed template ----------
+const W = 1080, H = 1920, VID = {x:0, y:656, w:1080, h:608}, TITLE_Y = 1280, SAFE_Y = 1520, LOGO_CY = 260;
+const FONTS = {
+  Anton:        {family:'"Anton"',      weight:'400', load:'400 40px "Anton"'},
+  Impact:       {family:'Impact, "Anton"', weight:'400', load:null},
+  Montserrat800:{family:'"Montserrat"', weight:'800', load:'800 40px "Montserrat"'},
+  Montserrat900:{family:'"Montserrat"', weight:'900', load:'900 40px "Montserrat"'},
+};
+const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+const $ = id => document.getElementById(id);
+const video = $('hiddenVideo'), cv = $('preview'), ctx = cv.getContext('2d');
+const overlay = document.createElement('canvas'); overlay.width = W; overlay.height = H;
+const octx = overlay.getContext('2d');
+
+const S = { sourceId:null, duration:0, start:0, end:0, logo:null, logoH:300, hasLogo:false,
+            font:'Anton', fontSize:72, autoFit:true, effSize:72, overflow:false };
+
+// ---------- helpers ----------
+function parseTime(s){
+  s = String(s).trim(); if(!s) return NaN;
+  if(/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  const p = s.split(':').map(Number); if(p.some(isNaN)) return NaN;
+  return p.reduce((a,v)=>a*60+v, 0);
+}
+function fmt(t, ms=false){
+  if(!isFinite(t)) t = 0; t = Math.max(0,t);
+  const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  const ss = ms ? s.toFixed(1).padStart(4,'0') : String(Math.floor(s)).padStart(2,'0');
+  return (h ? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + ss;
+}
+async function api(url, opts={}){
+  const r = await fetch(url, opts); const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+async function pollJob(id, progEl, msgEl){
+  progEl.style.display = 'block';
+  while(true){
+    const j = await api('/api/job/'+id);
+    progEl.firstElementChild.style.width = (j.progress*100).toFixed(1)+'%';
+    msgEl.textContent = j.message || ''; msgEl.className = 'hint';
+    if(j.status === 'done'){ setTimeout(()=>progEl.style.display='none', 800); return j.result; }
+    if(j.status === 'error'){ progEl.style.display='none'; throw new Error(j.error); }
+    await new Promise(r=>setTimeout(r, 600));
+  }
+}
+let cfgTimer; function saveCfg(){
+  clearTimeout(cfgTimer);
+  cfgTimer = setTimeout(()=>api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({logo_height:S.logoH, font:S.font, font_size:S.fontSize, auto_fit:S.autoFit})}).catch(()=>{}), 400);
+}
+
+// ---------- overlay (logo + title) — exactly what gets burned into the MP4 ----------
+function fontStr(size){ const f = FONTS[S.font]; return `${f.weight} ${size}px ${f.family}, ${EMOJI}`; }
+function wrapLines(text, size){
+  octx.font = fontStr(size);
+  const maxW = W - 80, out = [];
+  for(const para of text.split('\n')){
+    const words = para.split(/\s+/).filter(Boolean);
+    if(!words.length){ out.push(''); continue; }
+    let line = words[0];
+    for(let i=1;i<words.length;i++){
+      const test = line+' '+words[i];
+      if(octx.measureText(test).width <= maxW) line = test; else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function renderOverlay(){
+  octx.clearRect(0,0,W,H);
+  // logo
+  if(S.logo){
+    let h = S.logoH, w = S.logo.naturalWidth * h / S.logo.naturalHeight;
+    if(w > 1000){ w = 1000; h = S.logo.naturalHeight * w / S.logo.naturalWidth; }
+    octx.drawImage(S.logo, (W-w)/2, LOGO_CY - h/2, w, h);
+  }
+  // title
+  const text = $('title').value.toLocaleUpperCase();
+  let size = S.fontSize, lines, lh;
+  const avail = SAFE_Y - TITLE_Y;
+  while(true){
+    lines = wrapLines(text, size); lh = Math.round(size*1.12);
+    if(!S.autoFit || lines.length*lh <= avail || size <= 28) break;
+    size -= 2;
+  }
+  S.effSize = size; S.overflow = TITLE_Y + lines.length*lh > SAFE_Y;
+  octx.font = fontStr(size); octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  lines.forEach((ln,i)=> octx.fillText(ln, W/2, TITLE_Y + lh*(i+0.5) + size*0.04));
+  // ui feedback
+  $('fsEff').textContent = (S.effSize !== S.fontSize) ? `→ fitted to ${S.effSize}px` : '';
+  const m = $('titleMsg');
+  if(S.overflow){ m.textContent = '⚠ Title runs past y = 1520 — the Facebook caption/buttons will cover it. Shorten it or lower the size.'; m.className='hint err'; }
+  else { m.textContent = 'Press Enter for a manual line break. Text is converted to ALL CAPS.'; m.className='hint'; }
+}
+
+// ---------- preview loop ----------
+function drawVideoFrame(c){
+  if(!S.sourceId || video.readyState < 2) return;
+  const vw = video.videoWidth, vh = video.videoHeight; if(!vw) return;
+  const sc = Math.min(VID.w/vw, VID.h/vh), dw = vw*sc, dh = vh*sc;
+  c.drawImage(video, VID.x + (VID.w-dw)/2, VID.y + (VID.h-dh)/2, dw, dh);
+}
+function drawGuides(){
+  ctx.save();
+  ctx.setLineDash([14,10]); ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(45,136,255,.8)'; ctx.strokeRect(1.5, VID.y, W-3, VID.h);
+  ctx.strokeStyle = 'rgba(60,207,122,.85)'; ctx.beginPath(); ctx.moveTo(0,TITLE_Y); ctx.lineTo(W,TITLE_Y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,60,60,.16)'; ctx.fillRect(0, SAFE_Y, W, H-SAFE_Y);
+  ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.beginPath(); ctx.moveTo(0,SAFE_Y); ctx.lineTo(W,SAFE_Y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,120,120,.9)'; ctx.font = '600 30px system-ui'; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('FACEBOOK REELS UI ZONE (caption, buttons)', W/2, SAFE_Y + 24);
+  // right-side action buttons zone
+  ctx.fillStyle = 'rgba(255,60,60,.10)'; ctx.fillRect(W-130, 1120, 130, SAFE_Y-1120);
+  if(!S.logo){
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([10,8]); ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(W/2, LOGO_CY, S.logoH/2, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.textBaseline='middle'; ctx.fillText('YOUR LOGO (step 1)', W/2, LOGO_CY);
+  }
+  if(!S.sourceId){
+    ctx.fillStyle='rgba(255,255,255,.35)'; ctx.font='600 36px system-ui'; ctx.textBaseline='middle';
+    ctx.fillText('16:9 video · 1080 × 608', W/2, VID.y + VID.h/2);
+  }
+  ctx.restore();
+}
+function frame(){
+  if(S.sourceId && !video.paused){
+    if(video.currentTime >= S.end - 0.03){
+      if($('loop').checked) video.currentTime = S.start; else { video.pause(); video.currentTime = S.end; }
+    }
+  }
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  drawVideoFrame(ctx);
+  ctx.drawImage(overlay, 0, 0);
+  if($('guides').checked) drawGuides();
+  updateTimeline();
+  requestAnimationFrame(frame);
+}
+
+// ---------- timeline / trim ----------
+function updateTimeline(){
+  const d = S.duration || 1;
+  $('tlSel').style.left = (S.start/d*100)+'%'; $('tlSel').style.width = Math.max(0,(S.end-S.start)/d*100)+'%';
+  $('tlHead').style.left = (video.currentTime/d*100)+'%';
+  $('tlNow').textContent = fmt(video.currentTime, true);
+  $('btnPlay').textContent = video.paused ? '▶ Play clip' : '⏸ Pause';
+}
+function setRange(start, end, fromInputs=false){
+  const d = S.duration || 0;
+  start = Math.max(0, Math.min(start, d)); end = Math.max(0, Math.min(end, d));
+  S.start = start; S.end = end;
+  if(!fromInputs){ $('tStart').value = fmt(start, start%1!==0); $('tEnd').value = fmt(end, end%1!==0); }
+  const len = end - start; $('clipLen').textContent = len > 0 ? fmt(len, true) : '—';
+  $('clipLen').className = 'time' + (len <= 0 ? ' err' : '');
+  $('btnExport').disabled = !(S.sourceId && len > 0);
+}
+function readInputs(){
+  const a = parseTime($('tStart').value), b = parseTime($('tEnd').value);
+  $('tStart').style.borderColor = isNaN(a) ? 'var(--bad)' : ''; $('tEnd').style.borderColor = isNaN(b) ? 'var(--bad)' : '';
+  if(!isNaN(a) && !isNaN(b)) setRange(a, b, true);
+}
+['input','change'].forEach(ev=>{ $('tStart').addEventListener(ev, readInputs); $('tEnd').addEventListener(ev, readInputs); });
+$('tStart').addEventListener('change', ()=>{ if(S.sourceId) video.currentTime = S.start; });
+$('btnSetIn').onclick = ()=> setRange(video.currentTime, Math.max(S.end, video.currentTime + 1));
+$('btnSetOut').onclick = ()=> setRange(S.start, video.currentTime);
+$('timeline').addEventListener('pointerdown', e=>{
+  if(!S.duration) return;
+  const seek = ev=>{ const r = $('timeline').getBoundingClientRect();
+    video.currentTime = Math.max(0, Math.min(1,(ev.clientX-r.left)/r.width)) * S.duration; };
+  seek(e); const mv = ev=>seek(ev);
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', ()=>window.removeEventListener('pointermove', mv), {once:true});
+});
+function togglePlay(){
+  if(!S.sourceId) return;
+  if(video.paused){
+    if(video.currentTime < S.start || video.currentTime >= S.end - 0.05) video.currentTime = S.start;
+    video.play();
+  } else video.pause();
+}
+$('btnPlay').onclick = togglePlay;
+$('btnToStart').onclick = ()=>{ video.currentTime = S.start; };
+$('muted').onchange = ()=> video.muted = $('muted').checked;
+document.addEventListener('keydown', e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if(e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+  if(e.key === 'i' || e.key === 'I') $('btnSetIn').click();
+  if(e.key === 'o' || e.key === 'O') $('btnSetOut').click();
+  if(e.key === 'ArrowLeft') video.currentTime -= e.shiftKey ? 5 : 1/24;
+  if(e.key === 'ArrowRight') video.currentTime += e.shiftKey ? 5 : 1/24;
+});
+
+// ---------- loading sources ----------
+function useSource(res){
+  S.sourceId = res.source_id;
+  video.src = res.url; video.load();
+  video.onloadedmetadata = ()=>{
+    S.duration = video.duration || res.duration || 0;
+    $('tlDur').textContent = fmt(S.duration);
+    setRange(0, Math.min(S.duration, 60));
+    video.currentTime = 0;
+    ['btnPlay','btnToStart'].forEach(b=>$(b).disabled = false);
+  };
+  video.onerror = ()=>{ $('dlMsg').textContent = 'The browser could not play this file for preview (codec). Export may still work.'; $('dlMsg').className='hint warnt'; };
+  $('dlMsg').textContent = '✓ Loaded' + (res.title ? ': ' + res.title : '') + (res.width ? ` (${res.width}×${res.height})` : '');
+  $('dlMsg').className = 'hint';
+}
+$('btnYT').onclick = async ()=>{
+  const url = $('ytUrl').value.trim(); if(!url) return;
+  $('btnYT').disabled = true;
+  try{
+    const {job} = await api('/api/youtube',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    useSource(await pollJob(job, $('dlProg'), $('dlMsg')));
+  }catch(e){ $('dlMsg').textContent = '✗ ' + e.message; $('dlMsg').className = 'hint err'; }
+  $('btnYT').disabled = false;
+};
+$('ytUrl').addEventListener('keydown', e=>{ if(e.key==='Enter') $('btnYT').click(); });
+async function uploadLocal(file){
+  if(!file) return;
+  $('dlMsg').textContent = 'Uploading ' + file.name + '…'; $('dlMsg').className='hint';
+  const fd = new FormData(); fd.append('video', file);
+  try{ useSource(await api('/api/upload_video',{method:'POST', body:fd})); }
+  catch(e){ $('dlMsg').textContent = '✗ ' + e.message; $('dlMsg').className='hint err'; }
+}
+$('localFile').onchange = e=> uploadLocal(e.target.files[0]);
+const drop = $('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.add('on');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.remove('on');}));
+drop.addEventListener('drop', e=> uploadLocal(e.dataTransfer.files[0]));
+
+// ---------- logo ----------
+function loadLogo(){
+  const img = new Image();
+  img.onload = ()=>{ S.logo = img; S.hasLogo = true; $('logoThumb').style.backgroundImage = `url(${img.src})`; renderOverlay(); };
+  img.onerror = ()=>{ S.logo = null; $('logoMsg').textContent = 'No logo yet — upload your PNG once and it stays on every reel.'; $('logoMsg').className='hint warnt'; };
+  img.src = '/api/logo?t=' + Date.now();
+}
+$('btnUnlock').onclick = ()=>{ $('logoEdit').style.display='block'; $('btnUnlock').style.display='none'; $('logoState').textContent='🔓 Editing'; };
+$('btnLock').onclick = ()=>{ $('logoEdit').style.display='none'; $('btnUnlock').style.display=''; $('logoState').textContent='🔒 Locked'; saveCfg(); };
+$('logoFile').onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const fd = new FormData(); fd.append('logo', f);
+  try{ await api('/api/logo',{method:'POST', body:fd}); $('logoMsg').textContent='Centred at y = 260 px on every reel.'; $('logoMsg').className='hint'; loadLogo(); }
+  catch(err){ alert('Logo upload failed: ' + err.message); }
+};
+$('logoH').oninput = e=>{ S.logoH = +e.target.value; $('logoHVal').textContent = S.logoH; renderOverlay(); };
+
+// ---------- title controls ----------
+$('title').addEventListener('input', ()=>{ renderOverlay(); try{ localStorage.setItem('reels_title', $('title').value); }catch(_){} });
+$('fontSize').oninput = e=>{ S.fontSize = +e.target.value; $('fsVal').textContent = S.fontSize; renderOverlay(); saveCfg(); };
+$('autoFit').onchange = e=>{ S.autoFit = e.target.checked; renderOverlay(); saveCfg(); };
+$('font').onchange = async e=>{ S.font = e.target.value; await ensureFont(); renderOverlay(); saveCfg(); };
+async function ensureFont(){ const f = FONTS[S.font]; if(f.load){ try{ await document.fonts.load(f.load, 'A🏴‍☠️'); }catch(_){} } }
+
+// ---------- export ----------
+$('btnExport').onclick = async ()=>{
+  readInputs();
+  if(!(S.end > S.start)) return;
+  video.pause(); renderOverlay();
+  if(S.overflow && !confirm('The title runs into the Facebook UI zone. Export anyway?')) return;
+  $('btnExport').disabled = true; $('result').style.display = 'none';
+  try{
+    const {job} = await api('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({source_id:S.sourceId, start:S.start, end:S.end, title:$('title').value, overlay:overlay.toDataURL('image/png')})});
+    const r = await pollJob(job, $('exProg'), $('exMsg'));
+    $('exMsg').textContent = `✓ Rendered ${fmt(S.end-S.start,true)} clip · ${r.size_mb} MB · saved in the exports folder`;
+    $('result').innerHTML = `<a href="${r.url}?dl=1" download="${r.file}">⬇ Download ${r.file}</a>
+      <video src="${r.url}" controls playsinline style="display:block;width:180px;margin-top:10px;border-radius:8px;background:#000"></video>`;
+    $('result').style.display = 'block';
+  }catch(e){ $('exMsg').textContent = '✗ ' + e.message; $('exMsg').className = 'hint err'; }
+  $('btnExport').disabled = false;
+};
+
+// ---------- init ----------
+(async function init(){
+  try{
+    const st = await api('/api/status');
+    $('stFF').className = 'pill ' + (st.ffmpeg ? 'ok' : 'bad'); $('stFF').textContent = (st.ffmpeg?'✓ ':'✗ ')+'FFmpeg';
+    $('stYT').className = 'pill ' + (st.ytdlp ? 'ok' : 'bad'); $('stYT').textContent = (st.ytdlp?'✓ ':'✗ ')+'yt-dlp';
+    const c = st.config;
+    S.logoH = c.logo_height; $('logoH').value = S.logoH; $('logoHVal').textContent = S.logoH;
+    S.font = c.font in FONTS ? c.font : 'Anton'; $('font').value = S.font;
+    S.fontSize = c.font_size; $('fontSize').value = S.fontSize; $('fsVal').textContent = S.fontSize;
+    S.autoFit = c.auto_fit; $('autoFit').checked = S.autoFit;
+    if(st.has_logo) loadLogo(); else { $('logoMsg').textContent='No logo yet — click below and upload your PNG once.'; $('logoMsg').className='hint warnt'; $('logoState').textContent='Not set'; }
+  }catch(e){ console.error(e); }
+  try{ const t = localStorage.getItem('reels_title'); if(t) $('title').value = t; }catch(_){}
+  await ensureFont(); renderOverlay();
+  document.fonts.ready.then(renderOverlay);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
